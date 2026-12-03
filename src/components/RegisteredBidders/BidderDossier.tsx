@@ -62,17 +62,17 @@ export const BidderDossier: React.FC<BidderDossierProps> = ({
         <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60">
           <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t('bidders.threeYrTurnover')}</span>
           <strong className="text-sm font-bold text-slate-900 dark:text-white block mt-0.5 font-mono">
-            {formatCr(selectedBidder.audited_turnover_inr)}
+            {selectedBidder.audited_turnover_inr > 0 ? formatCr(selectedBidder.audited_turnover_inr) : 'Not Disclosed'}
           </strong>
           <span className="text-[9px] text-slate-500 dark:text-slate-400 block break-all mt-1" title={selectedBidder.ca_udin}>
-            {t('bidders.udin', { udin: selectedBidder.ca_udin })}
+            {/^(unverified|not\s)/i.test(selectedBidder.ca_udin || '') ? selectedBidder.ca_udin : t('bidders.udin', { udin: selectedBidder.ca_udin })}
           </span>
         </div>
 
         <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60">
           <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t('bidders.bankerSolvencyLimit')}</span>
           <strong className="text-sm font-bold text-purple-700 dark:text-purple-400 block mt-0.5 font-mono">
-            {formatCr(selectedBidder.solvency_certificate_inr)}
+            {selectedBidder.solvency_certificate_inr > 0 ? formatCr(selectedBidder.solvency_certificate_inr) : 'Not Disclosed'}
           </strong>
           <span className="text-[9px] text-slate-500 dark:text-slate-400 block break-words mt-1" title={selectedBidder.solvency_bank}>
             {selectedBidder.solvency_bank}
@@ -156,43 +156,55 @@ export const BidderDossier: React.FC<BidderDossierProps> = ({
         <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg border border-slate-200 dark:border-slate-700/60">
           <div>
             <span className="text-[9px] text-slate-400 uppercase font-bold block">{t('bidders.cinNumber')}</span>
-            <code className="text-[11px] font-mono font-bold text-slate-800 dark:text-slate-200">{selectedBidder.cin}</code>
+            <code className={`text-[11px] font-mono font-bold ${/^unverified/i.test(selectedBidder.cin || '') ? 'text-slate-500 dark:text-slate-400 italic font-normal' : 'text-slate-800 dark:text-slate-200'}`}>
+              {selectedBidder.cin}
+            </code>
           </div>
-          <button
-            onClick={(e) => onCopy(selectedBidder.cin, e)}
-            title={t('bidders.copyCin')}
-            className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
-          >
-            {copiedText === selectedBidder.cin ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-          </button>
+          {!/^unverified/i.test(selectedBidder.cin || '') && (
+            <button
+              onClick={(e) => onCopy(selectedBidder.cin, e)}
+              title={t('bidders.copyCin')}
+              className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
+            >
+              {copiedText === selectedBidder.cin ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          )}
         </div>
 
         <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg border border-slate-200 dark:border-slate-700/60">
           <div>
             <span className="text-[9px] text-slate-400 uppercase font-bold block">{t('bidders.gstinNumber')}</span>
-            <code className="text-[11px] font-mono font-bold text-slate-800 dark:text-slate-200">{selectedBidder.gstin}</code>
+            <code className={`text-[11px] font-mono font-bold ${/^unverified/i.test(selectedBidder.gstin || '') ? 'text-slate-500 dark:text-slate-400 italic font-normal' : 'text-slate-800 dark:text-slate-200'}`}>
+              {selectedBidder.gstin}
+            </code>
           </div>
-          <button
-            onClick={(e) => onCopy(selectedBidder.gstin, e)}
-            title={t('bidders.copyGstin')}
-            className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
-          >
-            {copiedText === selectedBidder.gstin ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-          </button>
+          {!/^unverified/i.test(selectedBidder.gstin || '') && (
+            <button
+              onClick={(e) => onCopy(selectedBidder.gstin, e)}
+              title={t('bidders.copyGstin')}
+              className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
+            >
+              {copiedText === selectedBidder.gstin ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          )}
         </div>
 
         <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg border border-slate-200 dark:border-slate-700/60">
           <div>
             <span className="text-[9px] text-slate-400 uppercase font-bold block">{t('bidders.panNumber')}</span>
-            <code className="text-[11px] font-mono font-bold text-slate-800 dark:text-slate-200">{selectedBidder.pan}</code>
+            <code className={`text-[11px] font-mono font-bold ${/^unverified/i.test(selectedBidder.pan || '') ? 'text-slate-500 dark:text-slate-400 italic font-normal' : 'text-slate-800 dark:text-slate-200'}`}>
+              {selectedBidder.pan}
+            </code>
           </div>
-          <button
-            onClick={(e) => onCopy(selectedBidder.pan, e)}
-            title={t('bidders.copyPan')}
-            className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
-          >
-            {copiedText === selectedBidder.pan ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-          </button>
+          {!/^unverified/i.test(selectedBidder.pan || '') && (
+            <button
+              onClick={(e) => onCopy(selectedBidder.pan, e)}
+              title={t('bidders.copyPan')}
+              className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
+            >
+              {copiedText === selectedBidder.pan ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          )}
         </div>
       </div>
 

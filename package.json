@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node scripts/apply-seo-domain.mjs",
     "preview": "vite preview",
     "check": "tsc --noEmit",
     "deploy:netlify": "npm run build && npx netlify deploy --prod --dir=dist"

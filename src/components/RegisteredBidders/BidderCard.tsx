@@ -53,7 +53,7 @@ export const BidderCard: React.FC<BidderCardProps> = ({
         <div>
           <span className="text-slate-400 dark:text-slate-500 block text-[10px]">{t('bidders.card.auditedTurnover')}</span>
           <strong className="text-purple-700 dark:text-purple-400 font-bold font-mono">
-            {formatCr(bidder.audited_turnover_inr)}
+            {bidder.audited_turnover_inr > 0 ? formatCr(bidder.audited_turnover_inr) : 'Not Disclosed'}
           </strong>
         </div>
       </div>
@@ -69,7 +69,8 @@ export const BidderCard: React.FC<BidderCardProps> = ({
         <div>
           <span className="text-slate-400 dark:text-slate-500 block">{t('bidders.card.winRateBook')}</span>
           <span className="font-bold text-emerald-700 dark:text-emerald-400 block font-mono">
-            {bidder.win_rate_pct !== undefined ? `${bidder.win_rate_pct}%` : '—'} • {formatCr(bidder.unexecuted_order_book_inr)}
+            {bidder.win_rate_pct !== undefined ? `${bidder.win_rate_pct}%` : '—'}
+            {(bidder.unexecuted_order_book_inr ?? 0) > 0 ? ` • ${formatCr(bidder.unexecuted_order_book_inr)}` : ''}
           </span>
         </div>
       </div>

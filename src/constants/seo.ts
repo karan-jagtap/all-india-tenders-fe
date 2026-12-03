@@ -1,7 +1,11 @@
 import { NavigationTab } from '../types/enums';
 import type { SeoMetadata } from '../types/seo';
 
-export const SITE_BASE_URL = 'https://all-india-tenders-fe.netlify.app';
+const envSiteUrl = import.meta.env.VITE_SITE_URL?.trim();
+export const SITE_BASE_URL = (
+  envSiteUrl ||
+  (typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://all-india-tenders-fe.netlify.app')
+).replace(/\/+$/, '');
 
 export const TAB_ROUTE_PATHS: Record<NavigationTab, string> = {
   [NavigationTab.HOME]: '/',
