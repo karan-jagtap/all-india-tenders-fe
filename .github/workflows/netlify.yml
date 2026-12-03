@@ -7,13 +7,29 @@ on:
 
 jobs:
   deploy:
-    name: Trigger Netlify Deployment
+    name: Build and Deploy to Netlify
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Notify Netlify Build Hook
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies & Build
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ secrets.VITE_CLERK_PUBLISHABLE_KEY }}
         run: |
-          echo "Triggering Netlify deployment for branch 'netlify'..."
-          curl -X POST -d '{}' https://api.netlify.com/build_hooks/6adbe8a5b43ea3fbcb5928ca
+          npm ci
+          npm run build
+
+      - name: Deploy to Netlify Production
+        if: ${{ secrets.NETLIFY_AUTH_TOKEN != '' }}
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: 2998c322-ec5d-4b31-8955-7bd46cd761b7
+        run: npx netlify-cli deploy --prod --dir=dist
