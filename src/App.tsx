@@ -34,7 +34,7 @@ import { loadContractorPools } from './constants/contractors';
 import { loadPortalSources } from './constants/portalSources';
 import { loadMasterFilters } from './constants/masterFilters';
 import { loadUiFilters } from './constants/filters';
-import { SyncLiveButton, formatQuotaCountdown } from './components/common';
+import { SyncLiveButton, formatQuotaCountdown, SyncHistoryModal } from './components/common';
 import { useTranslation } from 'react-i18next';
 
 export const App: React.FC = () => {
@@ -64,6 +64,7 @@ export const App: React.FC = () => {
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [syncKey, setSyncKey] = useState<number>(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+  const [isSyncHistoryOpen, setIsSyncHistoryOpen] = useState<boolean>(false);
   const [userQuota, setUserQuota] = useState<UserQuotaInfo | null>(() => {
     try {
       const lastId = localStorage.getItem('ait_last_user_id');
@@ -536,7 +537,10 @@ export const App: React.FC = () => {
             />
 
             {/* Clerk Authentication Controls (Sign In Button or User Avatar Button) */}
-            <AuthHeaderControls onNavigateToSignIn={() => setActiveTab(NavigationTab.SIGN_IN)} />
+            <AuthHeaderControls
+              onNavigateToSignIn={() => setActiveTab(NavigationTab.SIGN_IN)}
+              onOpenSyncHistory={() => setIsSyncHistoryOpen(true)}
+            />
 
             {/* Mobile Hamburger Button (< md) */}
             <button
@@ -748,7 +752,12 @@ export const App: React.FC = () => {
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                     <span>Signed In</span>
                   </span>
-                  <AuthHeaderControls />
+                  <AuthHeaderControls
+                    onOpenSyncHistory={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsSyncHistoryOpen(true);
+                    }}
+                  />
                 </div>
               )}
 
@@ -857,6 +866,15 @@ export const App: React.FC = () => {
       <ClerkSetupModal
         isOpen={showSetupGuide}
         onClose={() => setShowSetupGuide(false)}
+      />
+
+      {/* User Sync History & Database Audit Modal */}
+      <SyncHistoryModal
+        isOpen={isSyncHistoryOpen}
+        onClose={() => setIsSyncHistoryOpen(false)}
+        userId={userId || undefined}
+        userEmail={userEmail || undefined}
+        userName={userName || undefined}
       />
     </div>
   );

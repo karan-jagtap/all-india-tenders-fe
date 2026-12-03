@@ -45,7 +45,8 @@ import {
   canonicalizeState,
   canonicalizeCity,
   subscribeMasterFilters,
-  subscribePortalSources
+  subscribePortalSources,
+  DEFAULT_PAGE_SIZE
 } from '../constants';
 
 function enrichTenderList(rawList: CurrentTender[]): EnrichedCurrentTender[] {
@@ -194,7 +195,7 @@ export const CurrentTendersTab: React.FC = () => {
     }
   };
 
-  const PAGE_SIZE = 12;
+  const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
   const buildApiFilters = useCallback(
     (customOffset: number = 0, customSearch?: string): CurrentTenderFilters => {

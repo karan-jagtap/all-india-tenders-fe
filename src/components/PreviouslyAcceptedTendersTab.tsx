@@ -53,7 +53,8 @@ import {
   canonicalizePortalSource,
   subscribeMasterFilters,
   subscribePortalSources,
-  ACCEPTED_TENDER_SORT_OPTIONS
+  ACCEPTED_TENDER_SORT_OPTIONS,
+  DEFAULT_PAGE_SIZE
 } from '../constants';
 
 export { ACCEPTED_TENDER_SORT_OPTIONS };
@@ -358,7 +359,7 @@ export const PreviouslyAcceptedTendersTab: React.FC = () => {
     }
   };
 
-  const PAGE_SIZE = 12;
+  const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
   const buildApiFilters = useCallback(
     (customOffset: number = 0, customSearch?: string): AcceptedTenderFilters => {

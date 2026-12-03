@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Award, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { BidderContractsTableProps } from '../../types';
 import { formatCr, formatINR, formatDate } from '../../utils';
+import { CONTRACTS_PER_PAGE } from '../../constants';
 
 export type { BidderContractsTableProps };
 
@@ -13,7 +14,6 @@ export const BidderContractsTable: React.FC<BidderContractsTableProps> = ({
   filteredContracts
 }) => {
   const { t } = useTranslation();
-  const CONTRACTS_PER_PAGE = 10;
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   // Reset to first page when search query or selected contractor changes

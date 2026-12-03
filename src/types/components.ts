@@ -198,6 +198,16 @@ export interface SyncLiveButtonProps {
 export interface SyncHistoryModalProps {
   isOpen: boolean;
   onClose: () => void;
+  userId?: string | null;
+  userEmail?: string | null;
+  userName?: string | null;
+}
+
+export interface UserSyncActivityProps {
+  userId?: string | null;
+  userEmail?: string | null;
+  userName?: string | null;
+  className?: string;
 }
 
 export interface LanguageSelectorProps {
@@ -557,6 +567,7 @@ export interface SignInViewProps {
 
 export interface AuthHeaderControlsProps {
   onNavigateToSignIn?: () => void;
+  onOpenSyncHistory?: () => void;
   className?: string;
 }
 

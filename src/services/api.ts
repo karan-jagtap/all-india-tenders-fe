@@ -1081,19 +1081,22 @@ export interface SyncLogsResponse {
   limit: number;
   offset: number;
   summary: SyncLogsSummary;
+  user_quota?: UserQuotaInfo;
   logs: SyncLogItem[];
 }
 
 export async function fetchSyncLogs(
   limit: number = 30,
   offset: number = 0,
-  triggerType?: string
+  triggerType?: string,
+  userId?: string
 ): Promise<SyncLogsResponse> {
   const params = new URLSearchParams({
     limit: limit.toString(),
     offset: offset.toString()
   });
   if (triggerType) params.append('trigger_type', triggerType);
+  if (userId) params.append('user_id', userId);
 
   try {
     const res = await fetch(`${API_BASE}/system/sync-logs?${params.toString()}&_t=${Date.now()}`, {

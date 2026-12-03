@@ -230,3 +230,33 @@ export enum UiVariant {
 }
 
 export type ComponentVariant = UiVariant | 'light' | 'dark';
+
+// ============================================================================
+// 7. AUDIT & SYNCHRONIZATION ENUMS
+// ============================================================================
+
+export enum SyncModalTab {
+  USER_SYNC = 'USER_SYNC',
+  ALL_SYSTEM = 'ALL_SYSTEM',
+}
+
+export type SyncModalTabType = SyncModalTab | 'USER_SYNC' | 'ALL_SYSTEM';
+
+export enum SyncFilterType {
+  ALL = 'ALL',
+  MANUAL_BUTTON = 'MANUAL_BUTTON',
+  SCHEDULED_CRON = 'SCHEDULED_CRON',
+}
+
+export type SyncFilterTypeOption =
+  | SyncFilterType
+  | 'ALL'
+  | 'MANUAL_BUTTON'
+  | 'SCHEDULED_CRON';
+
+export enum SyncTriggerOrigin {
+  HEADER = 'Top Navigation Bar (Header)',
+  SOURCES_DIRECTORY = 'Home Sources Directory',
+  MANUAL_UI = 'Manual UI',
+  SCHEDULED_CRON = 'Automated Daily Cron (04:00 AM IST)',
+}

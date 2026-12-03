@@ -8,6 +8,7 @@ import {
   RegisteredBidderFilters
 } from '../services/api';
 import { FilterChipItem } from './common';
+import { DEFAULT_PAGE_SIZE } from '../constants';
 import {
   BidderFilterBar,
   BidderFilterDrawer,
@@ -19,7 +20,7 @@ import {
 
 export const RegisteredBiddersTab: React.FC = () => {
   const { t } = useTranslation();
-  const PAGE_SIZE = 12;
+  const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
   const [bidders, setBidders] = useState<RegisteredBidder[]>([]);
   const [totalDbCount, setTotalDbCount] = useState<number>(0);
