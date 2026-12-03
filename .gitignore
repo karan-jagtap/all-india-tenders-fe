@@ -38,6 +38,7 @@ yarn-error.log*
 
 # Local environment variables
 .env
+.env.dev
 .env.local
 .env.*.local
 
