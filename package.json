@@ -1,5 +1,5 @@
 {
-  "name": "all-india-tenders-frontend",
+  "name": "all-india-tenders-fe",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -8,7 +8,8 @@
     "start": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "deploy:netlify": "npm run build && npx netlify deploy --prod --dir=dist"
   },
   "dependencies": {
     "@clerk/react": "^6.19.3",
