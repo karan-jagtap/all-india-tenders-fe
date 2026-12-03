@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import {
   Home,
   Award,
@@ -16,10 +16,7 @@ import {
 import { useTheme } from './context/ThemeContext';
 import { useAuthContext } from './context/AuthContext';
 import { HomeScreen } from './components/HomeScreen';
-import { PreviouslyAcceptedTendersTab } from './components/PreviouslyAcceptedTendersTab';
-import { CurrentTendersTab } from './components/CurrentTendersTab';
-import { RegisteredBiddersTab } from './components/RegisteredBiddersTab';
-import { AuthHeaderControls, SignInView, ClerkSetupModal, ProtectedRoute } from './components/auth';
+import { AuthHeaderControls, ClerkSetupModal, ProtectedRoute } from './components/auth';
 import {
   getPlatformStats,
   triggerLiveScrape,
@@ -29,7 +26,9 @@ import {
   ScrapeReport,
   UserQuotaInfo
 } from './services/api';
-import { NavigationTab } from './types';
+import { NavigationTab, ParsedAppRoute, SeoMetadata } from './types';
+import { TAB_ROUTE_PATHS } from './constants';
+import { parseAppLocation, buildRouteSeoMetadata, applyDocumentSeo } from './utils';
 import { loadContractorPools } from './constants/contractors';
 import { loadPortalSources } from './constants/portalSources';
 import { loadMasterFilters } from './constants/masterFilters';
@@ -37,11 +36,34 @@ import { loadUiFilters } from './constants/filters';
 import { SyncLiveButton, formatQuotaCountdown, SyncHistoryModal } from './components/common';
 import { useTranslation } from 'react-i18next';
 
+const CurrentTendersTab = lazy(() =>
+  import('./components/CurrentTendersTab').then((m) => ({ default: m.CurrentTendersTab }))
+);
+const PreviouslyAcceptedTendersTab = lazy(() =>
+  import('./components/PreviouslyAcceptedTendersTab').then((m) => ({ default: m.PreviouslyAcceptedTendersTab }))
+);
+const RegisteredBiddersTab = lazy(() =>
+  import('./components/RegisteredBiddersTab').then((m) => ({ default: m.RegisteredBiddersTab }))
+);
+const SignInView = lazy(() =>
+  import('./components/auth/SignInView').then((m) => ({ default: m.SignInView }))
+);
+
 export const App: React.FC = () => {
   const { t } = useTranslation();
   const { toggleTheme, isDark } = useTheme();
   const { isSignedIn, userId, user, openSignIn, showSetupGuide, setShowSetupGuide } = useAuthContext();
-  const [activeTab, setActiveTab] = useState<NavigationTab>(NavigationTab.HOME);
+  const [routeState, setRouteState] = useState<ParsedAppRoute>(() =>
+    parseAppLocation(window.location.pathname, window.location.search)
+  );
+  const activeTab = routeState.tab;
+  const navigateToTab = useCallback((tab: NavigationTab) => {
+    const nextPath = TAB_ROUTE_PATHS[tab] || '/';
+    if (window.location.pathname !== nextPath || window.location.search) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setRouteState({ tab });
+  }, []);
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [isSyncing, setIsSyncing] = useState<boolean>(() => {
     try {
@@ -180,21 +202,43 @@ export const App: React.FC = () => {
     return () => clearInterval(timer);
   }, [userQuota?.is_locked, userQuota?.next_sync_available_seconds, fetchUserQuota]);
 
-  // Sync route from URL hash or query if present (e.g. #sign-in)
+  // Sync route on browser back/forward and apply dynamic SEO metadata
   useEffect(() => {
-    const hash = window.location.hash.toLowerCase();
-    const search = new URLSearchParams(window.location.search).get('tab');
-    if ((hash === '#sign-in' || hash === '#login' || search === 'sign-in' || search === 'login') && !isSignedIn) {
-      setActiveTab(NavigationTab.SIGN_IN);
-    }
+    const handlePopState = () => {
+      const parsed = parseAppLocation(window.location.pathname, window.location.search);
+      if (parsed.tab === NavigationTab.SIGN_IN && isSignedIn) {
+        setRouteState({ tab: NavigationTab.HOME });
+      } else {
+        setRouteState(parsed);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, [isSignedIn]);
+
+  useEffect(() => {
+    applyDocumentSeo(buildRouteSeoMetadata(routeState));
+  }, [routeState]);
+
+  const handleTenderSeoContextChange = useCallback(
+    (seoMeta: { title: string; description: string; canonicalPath: string; robots?: string }) => {
+      const fullMeta: SeoMetadata = {
+        title: seoMeta.title,
+        description: seoMeta.description,
+        canonicalPath: seoMeta.canonicalPath,
+        robots: seoMeta.robots || 'index, follow',
+      };
+      applyDocumentSeo(fullMeta);
+    },
+    []
+  );
 
   // When user is signed in, ensure they are on Home/Overview instead of Sign In page
   useEffect(() => {
     if (isSignedIn && activeTab === NavigationTab.SIGN_IN) {
-      setActiveTab(NavigationTab.HOME);
+      navigateToTab(NavigationTab.HOME);
     }
-  }, [isSignedIn, activeTab]);
+  }, [isSignedIn, activeTab, navigateToTab]);
 
   const fetchStats = useCallback(() => {
     getPlatformStats()
@@ -481,7 +525,7 @@ export const App: React.FC = () => {
           {/* Logo & Platform Name */}
           <div
             onClick={() => {
-              setActiveTab(NavigationTab.HOME);
+              navigateToTab(NavigationTab.HOME);
               setIsMobileMenuOpen(false);
             }}
             className="flex items-center gap-2.5 sm:gap-3 min-w-0 cursor-pointer group"
@@ -538,7 +582,7 @@ export const App: React.FC = () => {
 
             {/* Clerk Authentication Controls (Sign In Button or User Avatar Button) */}
             <AuthHeaderControls
-              onNavigateToSignIn={() => setActiveTab(NavigationTab.SIGN_IN)}
+              onNavigateToSignIn={() => navigateToTab(NavigationTab.SIGN_IN)}
               onOpenSyncHistory={() => setIsSyncHistoryOpen(true)}
             />
 
@@ -575,7 +619,7 @@ export const App: React.FC = () => {
                   title={isLocked ? t('nav.loginPromptBidders') : undefined}
                 >
                   <button
-                    onClick={() => setActiveTab(tabItem.id)}
+                    onClick={() => navigateToTab(tabItem.id)}
                     className={`px-4 sm:px-5 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                       isSelected
                         ? tabItem.activeClasses
@@ -681,7 +725,7 @@ export const App: React.FC = () => {
                     key={tabItem.id}
                     title={tabItem.id === NavigationTab.BIDDERS && !isSignedIn ? t('nav.loginPromptBidders') : undefined}
                     onClick={() => {
-                      setActiveTab(tabItem.id);
+                      navigateToTab(tabItem.id);
                       setIsMobileMenuOpen(false);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
@@ -818,42 +862,58 @@ export const App: React.FC = () => {
 
       {/* 4. Main Content Container (Mobile-Optimized Padding) */}
       <main className="w-full px-2.5 sm:px-6 py-4 max-w-[1920px] mx-auto flex-1">
-        {activeTab === NavigationTab.HOME ? (
-          <HomeScreen
-            stats={stats}
-            onNavigate={(tab) => setActiveTab(tab as NavigationTab)}
-            onTriggerSync={handleSyncLive}
-            isSyncing={isSyncing}
-            cooldownRemaining={cooldownRemaining}
-            quotaInfo={userQuota}
-            userEmail={userEmail}
-            userName={userName}
-          />
-        ) : activeTab === NavigationTab.CURRENT ? (
-          <CurrentTendersTab key={`curr-${syncKey}`} />
-        ) : activeTab === NavigationTab.ACCEPTED ? (
-          <PreviouslyAcceptedTendersTab key={`acc-${syncKey}`} />
-        ) : activeTab === NavigationTab.BIDDERS ? (
-          <ProtectedRoute
-            title="Registered Bidders & Contractor Directory"
-            description="Access to contractor directories, 3-year audited financial turnovers, net worth calculations, and past awarded contract books is restricted to authenticated users. Please sign in to view registered bidders."
-          >
-            <RegisteredBiddersTab key={`bidders-${syncKey}`} />
-          </ProtectedRoute>
-        ) : activeTab === NavigationTab.SIGN_IN ? (
-          <SignInView onNavigateHome={() => setActiveTab(NavigationTab.HOME)} />
-        ) : (
-          <HomeScreen
-            stats={stats}
-            onNavigate={(tab) => setActiveTab(tab as NavigationTab)}
-            onTriggerSync={handleSyncLive}
-            isSyncing={isSyncing}
-            cooldownRemaining={cooldownRemaining}
-            quotaInfo={userQuota}
-            userEmail={userEmail}
-            userName={userName}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="py-16 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
+              Loading section...
+            </div>
+          }
+        >
+          {activeTab === NavigationTab.HOME ? (
+            <HomeScreen
+              stats={stats}
+              onNavigate={(tab) => navigateToTab(tab as NavigationTab)}
+              onTriggerSync={handleSyncLive}
+              isSyncing={isSyncing}
+              cooldownRemaining={cooldownRemaining}
+              quotaInfo={userQuota}
+              userEmail={userEmail}
+              userName={userName}
+            />
+          ) : activeTab === NavigationTab.CURRENT ? (
+            <CurrentTendersTab
+              key={`curr-${syncKey}`}
+              initialStateSlug={routeState.stateSlug}
+              initialPortalSlug={routeState.portalSlug}
+              initialCategorySlug={routeState.categorySlug}
+              initialSearchQuery={routeState.searchQuery}
+              initialTenderId={routeState.tenderId}
+              onRouteContextChange={handleTenderSeoContextChange}
+            />
+          ) : activeTab === NavigationTab.ACCEPTED ? (
+            <PreviouslyAcceptedTendersTab key={`acc-${syncKey}`} />
+          ) : activeTab === NavigationTab.BIDDERS ? (
+            <ProtectedRoute
+              title="Registered Bidders & Contractor Directory"
+              description="Access to contractor directories, 3-year audited financial turnovers, net worth calculations, and past awarded contract books is restricted to authenticated users. Please sign in to view registered bidders."
+            >
+              <RegisteredBiddersTab key={`bidders-${syncKey}`} />
+            </ProtectedRoute>
+          ) : activeTab === NavigationTab.SIGN_IN ? (
+            <SignInView onNavigateHome={() => navigateToTab(NavigationTab.HOME)} />
+          ) : (
+            <HomeScreen
+              stats={stats}
+              onNavigate={(tab) => navigateToTab(tab as NavigationTab)}
+              onTriggerSync={handleSyncLive}
+              isSyncing={isSyncing}
+              cooldownRemaining={cooldownRemaining}
+              quotaInfo={userQuota}
+              userEmail={userEmail}
+              userName={userName}
+            />
+          )}
+        </Suspense>
       </main>
 
       {/* Footer */}

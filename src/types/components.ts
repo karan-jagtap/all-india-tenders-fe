@@ -579,3 +579,17 @@ export interface ErrorBoundaryState {
   hasError: boolean;
   error?: Error;
 }
+
+export interface CurrentTendersTabProps {
+  initialStateSlug?: string;
+  initialPortalSlug?: string;
+  initialCategorySlug?: string;
+  initialSearchQuery?: string;
+  initialTenderId?: string;
+  onRouteContextChange?: (seoMeta: {
+    title: string;
+    description: string;
+    canonicalPath: string;
+    robots?: string;
+  }) => void;
+}

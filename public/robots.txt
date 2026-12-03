@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /tenders
+Allow: /awarded-tenders
+Allow: /tender/
+Allow: /state/
+Allow: /portal/
+Allow: /category/
+
+Disallow: /api/
+Disallow: /sign-in
+Disallow: /contractors
+
+Sitemap: https://all-india-tenders-fe.netlify.app/sitemap.xml
+Sitemap: https://all-india-tenders-be.onrender.com/sitemap.xml

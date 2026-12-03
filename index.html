@@ -2,9 +2,97 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ea580c'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>All India Tenders — Central & State Procurement Intelligence</title>
+    <meta name="theme-color" content="#ea580c" />
+
+    <!-- Primary SEO Meta Tags -->
+    <title>All India Tenders — Live Government Tenders, eProcure, GeM &amp; State Tenders India</title>
+    <meta
+      name="description"
+      content="Search 140,000+ live Indian government tenders and 224,000+ awarded bid archives across CPPP (eprocure.gov.in), GeM, MahaTenders, IREPS Railways, CPWD, and 28+ state portals with NIT/SBD documents and contractor intelligence."
+    />
+    <meta
+      name="keywords"
+      content="tenders, tenders india, government tenders, eprocure tenders, cppp tenders, gem tenders, mahatenders, state tenders, infrastructure tenders, civil tenders, online tender portal, awarded tenders, nit download"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://all-india-tenders-fe.netlify.app/" />
+
+    <!-- Open Graph / Social Meta Tags -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="All India Tenders" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://all-india-tenders-fe.netlify.app/" />
+    <meta property="og:title" content="All India Tenders — Live Government Tenders, eProcure &amp; GeM Portal" />
+    <meta
+      property="og:description"
+      content="Real-time Indian public procurement intelligence across CPPP, GeM, MahaTenders, IREPS, CPWD &amp; 28+ state portals. Browse live notices, PQC criteria, SBD PDFs, and 10-year awarded bids."
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="All India Tenders — Central &amp; State Government Tenders India" />
+    <meta
+      name="twitter:description"
+      content="Search 140,000+ active tenders &amp; 224,000+ awarded government contracts across India."
+    />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ea580c'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>"
+    />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://all-india-tenders-fe.netlify.app/#website",
+            "url": "https://all-india-tenders-fe.netlify.app/",
+            "name": "All India Tenders",
+            "description": "National Public Procurement Intelligence Platform aggregating live Indian government tenders, GeM bids, CPPP eProcure notices, and historical awarded bids.",
+            "inLanguage": "en-IN",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://all-india-tenders-fe.netlify.app/tenders?search={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://all-india-tenders-fe.netlify.app/#organization",
+            "name": "All India Tenders",
+            "url": "https://all-india-tenders-fe.netlify.app/",
+            "areaServed": {
+              "@type": "Country",
+              "name": "India"
+            }
+          },
+          {
+            "@type": "Dataset",
+            "@id": "https://all-india-tenders-fe.netlify.app/#dataset",
+            "name": "All India Public Procurement & Government Tenders Catalog",
+            "description": "Live in-progress tenders and multi-year awarded public procurement dossiers aggregated across CPPP, GeM, MahaTenders, IREPS, CPWD, and state portals in India.",
+            "url": "https://all-india-tenders-fe.netlify.app/tenders",
+            "spatialCoverage": "India",
+            "keywords": [
+              "Government Tenders India",
+              "CPPP eProcurement",
+              "GeM Bids",
+              "MahaTenders",
+              "Awarded Contracts India"
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-orange-500 selection:text-white">
     <div id="root"></div>

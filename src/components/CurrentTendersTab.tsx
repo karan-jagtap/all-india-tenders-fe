@@ -6,8 +6,14 @@ import {
   EnrichedCurrentTender,
   PreBidSimulationReport,
   DeepDocumentRAGReport,
-  CurrentTenderSortOption
+  CurrentTenderSortOption,
+  CurrentTendersTabProps
 } from '../types';
+import {
+  resolveStateFromSlug,
+  resolvePortalFromSlug,
+  resolveCategoryFromSlug
+} from '../utils';
 import {
   listCurrentTenders,
   CurrentTenderFilters,
@@ -73,28 +79,41 @@ function enrichTenderList(rawList: CurrentTender[]): EnrichedCurrentTender[] {
   });
 }
 
-export const CurrentTendersTab: React.FC = () => {
+export const CurrentTendersTab: React.FC<CurrentTendersTabProps> = ({
+  initialStateSlug,
+  initialPortalSlug,
+  initialCategorySlug,
+  initialSearchQuery,
+  initialTenderId,
+  onRouteContextChange
+}) => {
   const { t } = useTranslation();
   const [tenders, setTenders] = useState<EnrichedCurrentTender[]>([]);
   const [totalDbCount, setTotalDbCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedTenderId, setSelectedTenderId] = useState<string>('');
+  const [selectedTenderId, setSelectedTenderId] = useState<string>(initialTenderId || '');
   const [activeSubTab, setActiveSubTab] = useState<SubTabType>('specs');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedSource, setSelectedSource] = useState<string[]>(['ALL']);
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearchQuery || initialTenderId || '');
+  const [selectedSource, setSelectedSource] = useState<string[]>(() =>
+    initialPortalSlug ? [resolvePortalFromSlug(initialPortalSlug)] : ['ALL']
+  );
   const [selectedOrg, setSelectedOrg] = useState<string[]>(['ALL']);
-  const [selectedState, setSelectedState] = useState<string[]>(['ALL']);
+  const [selectedState, setSelectedState] = useState<string[]>(() =>
+    initialStateSlug ? [resolveStateFromSlug(initialStateSlug)] : ['ALL']
+  );
   const [selectedCity, setSelectedCity] = useState<string[]>(['ALL']);
-  const [selectedCategory, setSelectedCategory] = useState<string[]>(['ALL']);
+  const [selectedCategory, setSelectedCategory] = useState<string[]>(() =>
+    initialCategorySlug ? [resolveCategoryFromSlug(initialCategorySlug)] : ['ALL']
+  );
   const [selectedValueRange, setSelectedValueRange] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<CurrentTenderSortOption>('CLOSING_SOONEST');
   const [includeClosed, setIncludeClosed] = useState<boolean>(false);
   const [isVoiceSearching, setIsVoiceSearching] = useState<boolean>(false);
   const voiceSearchRef = useRef<any>(null);
   const dossierRef = useRef<HTMLDivElement>(null);
-  const searchQueryRef = useRef<string>(searchQuery);
+  const searchQueryRef = useRef<string>(initialSearchQuery || initialTenderId || '');
 
   // Overlapping Filter Sidebar Drawer State
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState<boolean>(false);
@@ -108,6 +127,22 @@ export const CurrentTendersTab: React.FC = () => {
       unsub2();
     };
   }, []);
+
+  // Re-resolve slug filters once canonical filter lists hydrate from API
+  useEffect(() => {
+    if (initialStateSlug) {
+      const resolved = resolveStateFromSlug(initialStateSlug);
+      setSelectedState((prev) => (prev.length === 1 && prev[0] === resolved ? prev : [resolved]));
+    }
+    if (initialPortalSlug) {
+      const resolved = resolvePortalFromSlug(initialPortalSlug);
+      setSelectedSource((prev) => (prev.length === 1 && prev[0] === resolved ? prev : [resolved]));
+    }
+    if (initialCategorySlug) {
+      const resolved = resolveCategoryFromSlug(initialCategorySlug);
+      setSelectedCategory((prev) => (prev.length === 1 && prev[0] === resolved ? prev : [resolved]));
+    }
+  }, [filterConstantsTick, initialStateSlug, initialPortalSlug, initialCategorySlug]);
 
   useEffect(() => {
     if (!isFilterSidebarOpen) return;
@@ -496,8 +531,16 @@ export const CurrentTendersTab: React.FC = () => {
   useEffect(() => {
     if (selectedTender?.id) {
       setActiveSubTab('specs');
+      if (onRouteContextChange && (initialTenderId || window.location.pathname.startsWith('/tender/'))) {
+        onRouteContextChange({
+          title: `${selectedTender.title} | ${selectedTender.organization} | All India Tenders`,
+          description: `${selectedTender.title} — ${selectedTender.source_portal}, ${selectedTender.state}. NIT: ${selectedTender.nit_number}. View PQC, EMD, and download SBD/BOQ PDFs.`,
+          canonicalPath: `/tender/${encodeURIComponent(selectedTender.id)}`,
+          robots: 'index, follow',
+        });
+      }
     }
-  }, [selectedTender?.id]);
+  }, [selectedTender?.id, selectedTender?.title, selectedTender?.organization, selectedTender?.source_portal, selectedTender?.state, selectedTender?.nit_number, initialTenderId, onRouteContextChange]);
 
   const hasActiveFilters =
     !isAll(selectedSource) ||
@@ -582,6 +625,18 @@ export const CurrentTendersTab: React.FC = () => {
   const handleSelectTenderCard = (tender: EnrichedCurrentTender) => {
     setSelectedTenderId(tender.id);
     setActiveSubTab('specs');
+    const nextPath = `/tender/${encodeURIComponent(tender.id)}`;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    if (onRouteContextChange) {
+      onRouteContextChange({
+        title: `${tender.title} | ${tender.organization} | All India Tenders`,
+        description: `${tender.title} — ${tender.source_portal}, ${tender.state}. NIT: ${tender.nit_number}. View PQC, EMD, and download SBD/BOQ PDFs.`,
+        canonicalPath: nextPath,
+        robots: 'index, follow',
+      });
+    }
     if (window.innerWidth < 1024) {
       dossierRef.current?.scrollIntoView({ behavior: 'smooth' });
     }

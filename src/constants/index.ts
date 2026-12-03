@@ -4,3 +4,4 @@ export * from './portalSources';
 export * from './masterFilters';
 export * from './sortOptions';
 export * from './pagination';
+export * from './seo';
